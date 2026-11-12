@@ -1,15 +1,15 @@
 #include "idfsam.h"
 #include "audio_player.h"
 #include "esp_log.h"
+#include "hal/dac_types.h"
 #include "sam/reciter.h"
 #include "sam/sam.h"
 #include <ctype.h>
 #include <string.h>
 
-
 static const char *TAG = "IDFSAM";
 
-void sam_init(gpio_num_t dac_pin) { audio_player_init(dac_pin); }
+void sam_init(dac_channel_t dac_chan) { audio_player_init(dac_chan); }
 
 void sam_speak(const char *text, int volume) {
   if (text == NULL || text[0] == '\0') {

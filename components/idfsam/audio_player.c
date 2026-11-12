@@ -14,18 +14,15 @@ static bool s_is_initialized = false;
 #define AUDIO_VOLUME_MAX_PERCENT 100
 #define AUDIO_SCALE_CHUNK_BYTES 1024
 
-void audio_player_init(gpio_num_t dac_pin) {
+void audio_player_init(dac_channel_t dac_chan) {
   if (s_is_initialized) {
     return;
   }
 
   ESP_LOGI(TAG, "Initializing DAC Continuous Driver...");
 
-  ESP_LOGW(TAG, "Setting DAC pin isn't currently supported, skipping and "
-                "defaulting to GPIO25");
-
   dac_continuous_config_t dac_cfg = {
-      .chan_mask = DAC_CHANNEL_MASK_CH0, // GPIO25 (DAC Channel 1)
+      .chan_mask = (dac_channel_mask_t)(1 << dac_chan),
       .desc_num = 4,
       .buf_size = 2048,
       .freq_hz = AUDIO_SAMPLE_RATE_HZ,

@@ -1,7 +1,9 @@
 #pragma once
 
+#include "driver/dac_continuous.h"
 #include <driver/gpio.h>
 #include <stdint.h>
+
 
 #ifdef __cplusplus
 extern "C" {
@@ -10,7 +12,7 @@ extern "C" {
 /**
  * @brief Initialize the DAC continuous audio player.
  */
-void audio_player_init(gpio_num_t dac_pin);
+void audio_player_init(dac_channel_t dac_chan);
 
 /**
  * @brief Play the embedded PCM audio file synchronously.
