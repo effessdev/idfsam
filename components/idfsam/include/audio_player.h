@@ -1,9 +1,8 @@
 #pragma once
 
-#include "driver/dac_continuous.h"
+#include "hal/dac_types.h"
 #include <driver/gpio.h>
 #include <stdint.h>
-
 
 #ifdef __cplusplus
 extern "C" {
