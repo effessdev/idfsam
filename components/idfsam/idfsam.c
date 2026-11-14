@@ -58,8 +58,6 @@ void sam_speak(const char *text, int volume) {
     return;
   }
 
-  ESP_LOGI(TAG, "Playing synthesized SAM output (%d bytes, %d%% volume)",
-           audio_len, volume);
   audio_player_play((const uint8_t *)audio_data,
                     (const uint8_t *)audio_data + audio_len, (uint8_t)volume);
 }

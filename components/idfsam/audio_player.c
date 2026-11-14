@@ -19,8 +19,6 @@ void audio_player_init(dac_channel_t dac_chan) {
     return;
   }
 
-  ESP_LOGI(TAG, "Initializing DAC Continuous Driver...");
-
   dac_continuous_config_t dac_cfg = {
       .chan_mask = (dac_channel_mask_t)(1 << dac_chan),
       .desc_num = 4,
@@ -66,9 +64,6 @@ void audio_player_play(const uint8_t *audio_data_start,
   // Calculate length using the symbols generated from audio.pcm
   const size_t audio_len = audio_data_end - audio_data_start;
 
-  ESP_LOGI(TAG, "Starting audio playback (%d bytes) at %u%% volume...",
-           audio_len, volume_percent);
-
   // Scale and write in fixed-size chunks via a static buffer, rather than
   // heap-allocating a copy of the whole clip (which can fail/fragment the
   // heap for larger clips).
@@ -93,6 +88,4 @@ void audio_player_play(const uint8_t *audio_data_start,
   TickType_t playback_duration_ticks =
       pdMS_TO_TICKS((audio_len * 1000) / AUDIO_SAMPLE_RATE_HZ);
   vTaskDelay(playback_duration_ticks > 0 ? playback_duration_ticks : 1);
-
-  ESP_LOGI(TAG, "Audio playback finished.");
 }
