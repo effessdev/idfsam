@@ -3,6 +3,8 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 static const char *TAG = "AUDIO_PLAYER";
@@ -13,6 +15,32 @@ static bool s_is_initialized = false;
 #define AUDIO_SAMPLE_RATE_HZ 20000
 #define AUDIO_VOLUME_MAX_PERCENT 100
 #define AUDIO_SCALE_CHUNK_BYTES 1024
+
+#define SPEAKER_RESISTANCE_OHM 8
+#define SPEAKER_WATT 0.5
+// Voltage amplification factor (15.85 or 24db for PAM8403)
+#define V_AMP_FACTOR 15.85
+// Maximum DAC output voltage (3.3V for ESP32)
+#define MAX_DAC_OUTPUT_V 3.3
+
+static void scale_for_max_voltage_safety(uint8_t *chunk, size_t chunk_len) {
+  // calculate the scaling factor
+  // P = V^2/R => V = \sqrt{PR}
+  double max_safe_out_voltage = sqrt(SPEAKER_WATT * SPEAKER_RESISTANCE_OHM);
+  double max_safe_in_voltage = max_safe_out_voltage / V_AMP_FACTOR;
+  double safe_scale_factor = max_safe_in_voltage / MAX_DAC_OUTPUT_V;
+
+  if (safe_scale_factor >= 1) {
+    return;
+  }
+
+  // scale each value
+  for (size_t i = 0; i < chunk_len; i++) {
+    double scaled = (((double)chunk[i] - 128) * safe_scale_factor) + 128;
+    // Skipping clamping since we are scaling down, not up
+    chunk[i] = (uint8_t)scaled;
+  }
+}
 
 void audio_player_init(dac_channel_t dac_chan) {
   if (s_is_initialized) {
@@ -77,6 +105,8 @@ void audio_player_play(const uint8_t *audio_data_start,
 
     scale_samples_for_volume(audio_data_start + offset, s_chunk_buf, chunk_len,
                              volume_percent);
+
+    scale_for_max_voltage_safety(s_chunk_buf, chunk_len);
 
     size_t bytes_written = 0;
     ESP_ERROR_CHECK(dac_continuous_write(s_dac_handle, s_chunk_buf, chunk_len,
