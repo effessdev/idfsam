@@ -36,7 +36,8 @@ void sam_speak(const char *text, int volume) {
   input[len + 1] = '\0';
 
   if (!TextToPhonemes((unsigned char *)input)) {
-    ESP_LOGE(TAG, "SAM text-to-phoneme conversion failed for: %s", text);
+    ESP_LOGE(TAG, "SAM text-to-phoneme conversion failed for: %s",
+             text);
     return;
   }
 
@@ -59,5 +60,6 @@ void sam_speak(const char *text, int volume) {
   }
 
   audio_player_play((const uint8_t *)audio_data,
-                    (const uint8_t *)audio_data + audio_len, (uint8_t)volume);
+                    (const uint8_t *)audio_data + audio_len,
+                    (uint8_t)volume);
 }

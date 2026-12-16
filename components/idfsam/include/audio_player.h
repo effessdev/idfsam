@@ -16,11 +16,12 @@ void audio_player_init(dac_channel_t dac_chan);
 /**
  * @brief Play the embedded PCM audio file synchronously.
  *
- * @param volume_percent Playback volume as a percentage (0-100), clamped to
- * 100.
+ * @param volume_percent Playback volume as a percentage (0-100),
+ * clamped to 100.
  */
 void audio_player_play(const uint8_t *audio_data_start,
-                       const uint8_t *audio_data_end, uint8_t volume_percent);
+                       const uint8_t *audio_data_end,
+                       uint8_t volume_percent);
 
 #ifdef __cplusplus
 }
